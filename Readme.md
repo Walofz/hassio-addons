@@ -10,7 +10,6 @@
 ### Crypto Node
 * **[Auroracoin Node](auroracoin/)**: ระบบ Full Node พร้อมเปิด ZMQ สำหรับเชื่อมต่อ Miningcore โหลดจาก `ghcr.io/walofz/auroracoin-addon-amd64`
 * **[Auroracoin Node Manager](auroracoin_wallet/)**: จัดการ Auroracoin Wallet, ดูยอดคงเหลือและประวัติ และส่งเหรียญผ่าน RPC ด้วยหน้าเว็บแบบ Home Assistant Ingress
-* **[ntpool Solo Mining Pool](ntpool/)**: Home Assistant OS Add-on สำหรับรัน Solo Mining Pool SHA-256 ผ่าน Stratum V1 รองรับ Auroracoin, DigiByte และ Bitcoin พร้อม Dashboard แบบ realtime
 
 ### Network & Security
 * **[Shadowsocks Server](shadowsocks/)**: ระบบ Proxy อุโมงค์ข้อมูลเพื่อความปลอดภัย รองรับการตั้งค่ารหัสผ่านและวิธีเข้ารหัสผ่านหน้า Add-on โหลดจาก `ghcr.io/walofz/shadowsocks-addon-amd64`
@@ -31,7 +30,6 @@
 
 * **Auroracoin**: `/share/auroracoin_data/`
 * **Auroracoin Node Manager**: ไม่เก็บ Wallet หรือ RPC key ใน Add-on; ใช้ RPC เชื่อมต่อกับ Auroracoin Node โดยตรง
-* **ntpool**: ข้อมูล blocks found ถูกเก็บใน `/share/ntpool_data/found_blocks.json`
 
 **วิธีเข้าถึงไฟล์:** ติดตั้ง Add-on **Samba share** เพื่อเปิดโฟลเดอร์ผ่านระบบเครือข่าย
 

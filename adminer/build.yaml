@@ -1,0 +1,4 @@
+build_from:
+  aarch64: "adminer:latest"
+  amd64: "adminer:latest"
+  armv7: "adminer:latest"

@@ -1,5 +1,5 @@
 name: Auroracoin Node Manager
-version: "1.0.1"
+version: "1.0.2"
 slug: aurora_node_manager
 description: จัดการ Auroracoin node ผ่าน RPC (สร้าง wallet, ส่งเหรียญ, ดูประวัติ)
 arch:

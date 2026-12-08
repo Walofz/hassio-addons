@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auroracoin Node Manager</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f5f8;--card:#fff;--card2:#f6f8fa;--tx:#14202b;--mu:#6a7885;--bd:#e1e7ed;--a1:#12b886;--a2:#6c5ce7;--in:#0f9d6b;--out:#d64545;--sh:0 1px 3px rgba(20,32,43,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1117;--card:#131b24;--card2:#1a242f;--tx:#e8eef4;--mu:#8696a5;--bd:#24313e;--a1:#2ee6b6;--a2:#8b7bff;--in:#3ddc97;--out:#ff6b6b;--sh:none}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1180px;margin:0 auto;padding:18px}
+.grad{background:linear-gradient(135deg,var(--a1),var(--a2))}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+h1{font-size:20px;margin:0}h2{font-size:13px;margin:0 0 12px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.chip{background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:4px 11px;font-size:12px;color:var(--mu)}
+.chip b{color:var(--tx)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
+.sync{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.sync i{display:block;height:100%;width:0;border-radius:99px;transition:width .5s}
+.warn{background:rgba(255,170,0,.12);border:1px solid rgba(255,170,0,.4);color:#c98600;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:14px;display:none}
+@media(prefers-color-scheme:dark){.warn{color:#ffc04d}}
+.layout{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
+@media(max-width:820px){.layout{grid-template-columns:1fr}}
+.wcard{padding:12px 14px;border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;cursor:pointer;background:var(--card2);transition:.15s}
+.wcard:hover{border-color:var(--a1)}.wcard.sel{border-color:var(--a1);box-shadow:0 0 0 2px color-mix(in srgb,var(--a1) 30%,transparent)}
+.wcard .n{font-weight:650;display:flex;justify-content:space-between;gap:8px}.wcard .b{font-size:20px;font-weight:750;margin-top:2px}
+.wcard .m{font-size:12px;color:var(--mu)}
+.lock{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--bd);color:var(--mu)}
+input,select,button{font:inherit;border-radius:10px;border:1px solid var(--bd);padding:9px 12px;background:var(--card2);color:var(--tx);min-width:0}
+option{background:var(--card);color:var(--tx)}
+input:focus,select:focus{outline:2px solid var(--a1);outline-offset:-1px}
+button{border:0;color:#04251b;font-weight:650;cursor:pointer;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;transition:.15s}
+button:hover{filter:brightness(1.1)}button:active{transform:scale(.98)}
+button.g{background:var(--card2);color:var(--tx);border:1px solid var(--bd)}
+.stack{display:flex;flex-direction:column;gap:8px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>input{flex:1}
+.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--a1) 18%,var(--card)),color-mix(in srgb,var(--a2) 18%,var(--card)));}
+.hero .big{font-size:36px;font-weight:800;letter-spacing:-.02em}.hero .big small{font-size:16px;color:var(--mu);font-weight:600}
+.tabs{display:flex;gap:4px;margin-bottom:10px;border-bottom:1px solid var(--bd)}
+.tab{background:none;color:var(--mu);border-radius:8px 8px 0 0;padding:8px 14px;border:0}
+.tab.on{color:var(--tx);box-shadow:inset 0 -2px var(--a1);background:none}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--mu);font-weight:600;text-align:left;padding:6px 8px;font-size:12px}td{padding:9px 8px;border-top:1px solid var(--bd);white-space:nowrap}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}.cp{cursor:pointer}.cp:hover{color:var(--a1)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.b-in{background:color-mix(in srgb,var(--in) 16%,transparent);color:var(--in)}.b-out{background:color-mix(in srgb,var(--out) 16%,transparent);color:var(--out)}
+.in{color:var(--in);font-weight:650}.out{color:var(--out);font-weight:650}.mu{color:var(--mu)}
+.empty{text-align:center;color:var(--mu);padding:22px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);padding:10px 18px;border-radius:12px;color:#fff;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#toast.show{opacity:1;transform:translateX(-50%)}#toast.ok{background:#0f9d6b}#toast.er{background:#d64545}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="logo grad">A</div>
+  <div><h1>Auroracoin Node Manager</h1><div class="mu" style="font-size:12px" id="ver">&nbsp;</div></div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<div class="card" id="syncCard">
+  <div class="row" style="justify-content:space-between"><span class="mu">ความคืบหน้าการ sync</span><b id="syncPct">-</b></div>
+  <div class="sync"><i id="syncBar" class="grad"></i></div>
+  <div class="mu" style="font-size:12px" id="syncTxt"></div>
+</div>
+<div class="warn" id="warn">⚠ node ยัง sync ไม่เสร็จ ยอดคงเหลือและประวัติอาจยังไม่ครบ อย่าเพิ่งส่งเหรียญจริง</div>
+
+<div class="layout">
+  <aside>
+    <div class="card">
+      <h2>Wallet บน Node</h2>
+      <div id="wallets"></div>
+      <div class="row" style="margin-top:6px">
+        <select id="loadSel" style="flex:1"></select>
+        <button class="g" onclick="loadWallet()">โหลด</button>
+        <button class="g" onclick="loadAll()" title="รีเฟรช">↻</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>สร้าง Wallet ใหม่</h2>
+      <div class="stack">
+        <input id="cwName" placeholder="ชื่อ wallet">
+        <input id="cwPass" type="password" placeholder="รหัสผ่าน (เว้นว่าง = ไม่เข้ารหัส)">
+        <button onclick="createWallet()">+ สร้าง wallet</button>
+      </div>
+    </div>
+  </aside>
+
+  <section id="detail">
+    <div class="card empty" id="noSel">เลือก wallet จากรายการด้านซ้าย</div>
+    <div id="sel" style="display:none">
+      <div class="card hero">
+        <div class="row" style="justify-content:space-between;align-items:start">
+          <div><div class="mu">Wallet</div><b id="wName" style="font-size:18px"></b></div>
+          <button onclick="newAddr()">+ address รับเหรียญ</button>
+        </div>
+        <div class="big" style="margin-top:10px"><span id="wBal">0</span> <small>AUR</small></div>
+        <div class="mu" id="wPend"></div>
+        <div id="na" class="mono cp" style="margin-top:8px;word-break:break-all" onclick="cp(this.textContent)"></div>
+      </div>
+
+      <div class="card">
+        <h2>ส่งเหรียญ</h2>
+        <div class="row">
+          <input id="sTo" placeholder="address ปลายทาง" style="flex:3;min-width:220px">
+          <input id="sAmt" type="number" step="0.00000001" min="0" placeholder="จำนวน AUR" style="flex:1;min-width:120px">
+          <input id="sPass" type="password" placeholder="รหัสผ่าน wallet (ถ้ามี)" style="flex:1;min-width:140px">
+          <button onclick="send()">ส่ง →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <button class="tab on" id="t1" onclick="tab(1)">ประวัติรับ-ส่ง</button>
+          <button class="tab" id="t2" onclick="tab(2)">Address</button>
+        </div>
+        <div id="p1" class="tw"><table><thead><tr><th>เวลา</th><th>ประเภท</th><th>Address</th><th>จำนวน</th><th>Fee</th><th>Conf</th><th>TXID</th></tr></thead><tbody id="txs"></tbody></table></div>
+        <div id="p2" class="tw" style="display:none"><table><thead><tr><th>Address</th><th>Label</th><th>รับรวม</th><th>tx</th></tr></thead><tbody id="addrs"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<div id="toast"></div>
+
+<script>
+let cur = null, progress = 1;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (n == null ? '-' : Number(n).toLocaleString('en-US', {maximumFractionDigits: 8}));
+const short = (s, a = 8, b = 6) => !s ? '-' : s.length > a + b + 1 ? s.slice(0, a) + '…' + s.slice(-b) : s;
+
+function toast(t, ok) {
+  const m = $('toast'); m.textContent = t; m.className = 'show ' + (ok ? 'ok' : 'er');
+  clearTimeout(toast.t); toast.t = setTimeout(() => (m.className = ''), 5000);
+}
+async function cp(t) {
+  try { await navigator.clipboard.writeText(t); toast('คัดลอกแล้ว', true); } catch (e) { toast('คัดลอกไม่ได้: ' + t); }
+}
+function tab(n) {
+  $('p1').style.display = n === 1 ? '' : 'none'; $('p2').style.display = n === 2 ? '' : 'none';
+  $('t1').classList.toggle('on', n === 1); $('t2').classList.toggle('on', n === 2);
+}
+
+async function api(method, params = [], wallet) {
+  const r = await fetch('api/rpc', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-Requested-With': 'aurora-web'},
+    body: JSON.stringify({method, params, wallet}),
+  });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message || 'RPC error');
+  return j.result;
+}
+const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message); } };
+
+async function balanceOf(w) {
+  try { const b = await api('getbalances', [], w); return {bal: b.mine.trusted, pend: b.mine.untrusted_pending}; }
+  catch (e) { const i = await api('getwalletinfo', [], w); return {bal: i.balance, pend: i.unconfirmed_balance}; }
+}
+
+const loadAll = guard(async () => {
+  try {
+    const [bc, nw] = await Promise.all([api('getblockchaininfo'), api('getnetworkinfo')]);
+    progress = bc.verificationprogress;
+    const pct = (progress * 100).toFixed(2);
+    $('chips').innerHTML = `<span class="chip">chain <b>${esc(bc.chain)}</b></span><span class="chip">block <b>${fmt(bc.blocks)}</b></span><span class="chip">peers <b>${nw.connections}</b></span>`;
+    $('ver').textContent = nw.subversion;
+    $('syncPct').textContent = pct + '%'; $('syncBar').style.width = Math.max(pct, 0.5) + '%';
+    $('syncTxt').textContent = `${fmt(bc.blocks)} / ${fmt(bc.headers)} blocks`;
+    $('warn').style.display = progress < 0.99 ? 'block' : 'none';
+  } catch (e) { $('chips').innerHTML = '<span class="chip" style="color:var(--out)">ต่อ node ไม่ได้</span>'; throw e; }
+
+  const names = await api('listwallets');
+  let html = '';
+  for (const n of names) {
+    try {
+      const [info, b] = await Promise.all([api('getwalletinfo', [], n), balanceOf(n)]);
+      const enc = info.unlocked_until !== undefined;
+      html += `<div class="wcard${n === cur ? ' sel' : ''}" data-w="${esc(n)}"><div class="n"><span>${esc(n) || '(default)'}</span>${enc ? '<span class="lock">🔒 เข้ารหัส</span>' : ''}</div>
+        <div class="b">${fmt(b.bal)} <small class="mu" style="font-size:12px">AUR</small></div><div class="m">${info.txcount} รายการ${b.pend ? ' · รอยืนยัน ' + fmt(b.pend) : ''}</div></div>`;
+    } catch (e) { html += `<div class="wcard"><b>${esc(n)}</b><div class="out">${esc(e.message)}</div></div>`; }
+  }
+  $('wallets').innerHTML = html || '<div class="empty">ยังไม่มี wallet</div>';
+  document.querySelectorAll('.wcard[data-w]').forEach(el => el.onclick = () => openWallet(el.dataset.w));
+  try {
+    const dir = await api('listwalletdir');
+    const unl = dir.wallets.map(w => w.name).filter(n => !names.includes(n));
+    $('loadSel').innerHTML = unl.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') || '<option value="">ไม่มี wallet ที่ยังไม่โหลด</option>';
+  } catch (e) {}
+  if (cur !== null && names.includes(cur)) openWallet(cur, true);
+});
+
+const openWallet = guard(async (name, keep) => {
+  cur = name;
+  document.querySelectorAll('.wcard[data-w]').forEach(el => el.classList.toggle('sel', el.dataset.w === name));
+  $('noSel').style.display = 'none'; $('sel').style.display = 'block';
+  $('wName').textContent = name || '(default)';
+  const [b, tx, ad] = await Promise.all([
+    balanceOf(name), api('listtransactions', ['*', 100, 0], name),
+    api('listreceivedbyaddress', [0, true], name).catch(() => []),
+  ]);
+  $('wBal').textContent = fmt(b.bal);
+  $('wPend').textContent = b.pend ? 'รอยืนยัน ' + fmt(b.pend) + ' AUR' : '';
+  if (!keep) $('na').textContent = '';
+  $('txs').innerHTML = tx.slice().reverse().map(t => {
+    const recv = ['receive', 'generate', 'immature'].includes(t.category);
+    return `<tr><td class="mu">${new Date(t.time * 1000).toLocaleString('th-TH', {dateStyle: 'short', timeStyle: 'short'})}</td>
+      <td><span class="badge ${recv ? 'b-in' : 'b-out'}">${recv ? '↓ รับ' : '↑ ส่ง'}</span></td>
+      <td class="mono cp" title="${esc(t.address)}" onclick="cp('${esc(t.address)}')">${esc(short(t.address, 10, 6))}</td>
+      <td class="${t.amount >= 0 ? 'in' : 'out'}">${t.amount >= 0 ? '+' : ''}${fmt(t.amount)}</td>
+      <td class="mu">${t.fee ? fmt(t.fee) : ''}</td><td>${t.confirmations}</td>
+      <td class="mono cp" title="${esc(t.txid)}" onclick="cp('${esc(t.txid)}')">${esc(short(t.txid, 8, 6))}</td></tr>`;
+  }).join('') || '<tr><td colspan="7" class="empty">ยังไม่มีรายการ</td></tr>';
+  $('addrs').innerHTML = ad.map(a => `<tr><td class="mono cp" onclick="cp('${esc(a.address)}')">${esc(a.address)}</td><td>${esc(a.label)}</td><td>${fmt(a.amount)}</td><td>${(a.txids || []).length}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="empty">ยังไม่มี address</td></tr>';
+});
+
+const createWallet = guard(async () => {
+  const name = $('cwName').value.trim(), pass = $('cwPass').value;
+  if (!name) return toast('ใส่ชื่อ wallet');
+  if (!confirm(`ยืนยันสร้าง wallet "${name}"?\n` + (pass ? 'จะเข้ารหัสด้วยรหัสผ่านที่ใส่ไว้ (จำรหัสนี้ให้ดี กู้คืนไม่ได้ถ้าลืม)' : '⚠ ไม่ได้ตั้งรหัสผ่าน wallet จะไม่ถูกเข้ารหัส'))) return;
+  await api('createwallet', pass ? [name, false, false, pass] : [name]);
+  $('cwName').value = ''; $('cwPass').value = '';
+  toast('สร้าง wallet "' + name + '" แล้ว', true);
+  cur = name; await loadAll();
+});
+
+const loadWallet = guard(async () => {
+  const n = $('loadSel').value; if (!n) return;
+  await api('loadwallet', [n]); toast('โหลด wallet แล้ว', true); await loadAll();
+});
+
+const newAddr = guard(async () => {
+  if (!confirm(`ยืนยันสร้าง address รับเหรียญใหม่ใน wallet "${cur || '(default)'}"?`)) return;
+  const a = await api('getnewaddress', [], cur);
+  await openWallet(cur, true); $('na').textContent = a; toast('สร้าง address ใหม่แล้ว (กดที่ address เพื่อคัดลอก)', true);
+});
+
+const send = guard(async () => {
+  const to = $('sTo').value.trim(), amt = parseFloat($('sAmt').value), pass = $('sPass').value;
+  if (!to || !(amt > 0)) return toast('กรอก address และจำนวนให้ถูกต้อง');
+  const w = progress < 0.99 ? '\n\n⚠ node ยัง sync ไม่เสร็จ ยอดอาจไม่ถูกต้อง' : '';
+  if (!confirm(`ยืนยันส่ง ${amt} AUR\nไปที่ ${to}\n(ย้อนกลับไม่ได้)${w}`)) return;
+  if (pass) await api('walletpassphrase', [pass, 60], cur);
+  try { toast('ส่งสำเร็จ txid: ' + short(await api('sendtoaddress', [to, amt], cur), 10, 8), true); }
+  finally { if (pass) api('walletlock', [], cur).catch(() => {}); }
+  $('sTo').value = ''; $('sAmt').value = ''; $('sPass').value = '';
+  await loadAll();
+});
+
+loadAll();
+</script>
+</body>
+</html>

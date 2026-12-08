@@ -161,8 +161,8 @@ async function api(method, params = [], wallet) {
 const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { if (!quiet) toast(e.message); } };
 
 async function balanceOf(w) {
-  try { const b = await api('getbalances', [], w); return {bal: b.mine.trusted, pend: b.mine.untrusted_pending}; }
-  catch (e) { const i = await api('getwalletinfo', [], w); return {bal: i.balance, pend: i.unconfirmed_balance}; }
+  try { const b = await api('getbalances', [], w); return {bal: b.mine.trusted, pend: b.mine.untrusted_pending, imm: b.mine.immature}; }
+  catch (e) { const i = await api('getwalletinfo', [], w); return {bal: i.balance, pend: i.unconfirmed_balance, imm: i.immature_balance}; }
 }
 
 const loadAll = guard(async () => {
@@ -184,7 +184,7 @@ const loadAll = guard(async () => {
       const [info, b] = await Promise.all([api('getwalletinfo', [], n), balanceOf(n)]);
       const enc = info.unlocked_until !== undefined;
       html += `<div class="wcard${n === cur ? ' sel' : ''}" data-w="${esc(n)}"><div class="n"><span>${esc(n) || '(default)'}</span>${enc ? '<span class="lock">🔒 เข้ารหัส</span>' : ''}</div>
-        <div class="b">${fmt(b.bal)} <small class="mu" style="font-size:12px">AUR</small></div><div class="m">${info.txcount} รายการ${b.pend ? ' · รอยืนยัน ' + fmt(b.pend) : ''}</div></div>`;
+        <div class="b">${fmt(b.bal)} <small class="mu" style="font-size:12px">AUR</small></div><div class="m">${info.txcount} รายการ${b.pend ? ' · รอยืนยัน ' + fmt(b.pend) : ''}${b.imm ? ' · ขุดรอครบกำหนด ' + fmt(b.imm) : ''}</div></div>`;
     } catch (e) { html += `<div class="wcard"><b>${esc(n)}</b><div class="out">${esc(e.message)}</div></div>`; }
   }
   $('wallets').innerHTML = html || '<div class="empty">ยังไม่มี wallet</div>';
@@ -208,12 +208,12 @@ const openWallet = guard(async (name, keep) => {
     api('listreceivedbyaddress', [0, true], name).catch(() => []),
   ]);
   $('wBal').textContent = fmt(b.bal);
-  $('wPend').textContent = b.pend ? 'รอยืนยัน ' + fmt(b.pend) + ' AUR' : '';
+  $('wPend').textContent = [b.pend ? 'รอยืนยัน ' + fmt(b.pend) + ' AUR' : '', b.imm ? 'รางวัลขุดที่ยังไม่ครบกำหนด (ยังไม่นับในยอด) ' + fmt(b.imm) + ' AUR' : ''].filter(Boolean).join(' · ');
   if (!keep) $('na').textContent = '';
   $('txs').innerHTML = tx.slice().reverse().map(t => {
     const recv = ['receive', 'generate', 'immature'].includes(t.category);
     return `<tr><td class="mu">${new Date(t.time * 1000).toLocaleString('th-TH', {dateStyle: 'short', timeStyle: 'short'})}</td>
-      <td><span class="badge ${recv ? 'b-in' : 'b-out'}">${recv ? '↓ รับ' : '↑ ส่ง'}</span></td>
+      <td><span class="badge ${recv ? 'b-in' : 'b-out'}">${t.category === 'immature' ? '⛏ รอครบกำหนด' : t.category === 'generate' ? '⛏ ขุดได้' : recv ? '↓ รับ' : '↑ ส่ง'}</span></td>
       <td class="mono cp" title="${esc(t.address)}" onclick="cp('${esc(t.address)}')">${esc(short(t.address, 10, 6))}</td>
       <td class="${t.amount >= 0 ? 'in' : 'out'}">${t.amount >= 0 ? '+' : ''}${fmt(t.amount)}</td>
       <td class="mu">${t.fee ? fmt(t.fee) : ''}</td><td>${t.confirmations}</td>

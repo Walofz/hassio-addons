@@ -1,6 +1,6 @@
 # Tokiya's Home Assistant Add-ons
 
-คลังจัดเก็บ Custom Add-ons สำหรับ Home Assistant (เน้นระบบ Crypto Full Node, Pool สำหรับ Solo Mining และระบบ Network/Security)
+คลังจัดเก็บ Custom Add-ons สำหรับ Home Assistant (เน้นระบบ Crypto Full Node และระบบ Network/Security)
 
 ## 📦 Add-ons ที่มีให้บริการ
 

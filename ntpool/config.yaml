@@ -14,7 +14,7 @@ ingress: true
 ingress_port: 8080
 panel_icon: mdi:pickaxe
 panel_title: ntpool
-panel_admin: false
+panel_admin: true
 map:
   - share:rw
 ports:

@@ -1,8 +1,30 @@
 # Adminer Add-on for Home Assistant
 
-Database management in a single PHP file running directly inside Home Assistant via Ingress.
+Adminer เป็นเครื่องมือจัดการฐานข้อมูลผ่านเว็บที่รวมอยู่ในไฟล์ PHP เดียว เชื่อมต่อกับ Home Assistant ผ่าน Ingress โดยไม่จำเป็นต้องเปิดพอร์ตภายนอก
 
-## Usage
-1. Start the add-on.
-2. Click **OPEN WEB UI** or enable **Show in sidebar**.
-3. For MariaDB Add-on, use `core-mariadb` as the Server name.
+## ความสามารถ
+
+- รองรับ MariaDB/MySQL, PostgreSQL และฐานข้อมูลอื่น ๆ
+- เปิดใช้งานแบบหน้าเว็บภายใน Home Assistant
+- สามารถเพิ่มไปยัง Sidebar ได้
+- สามารถเข้าถึงจากพอร์ตภายใน `8080/tcp` และหน้า Ingress ที่พอร์ต `8099`
+
+## วิธีใช้งาน
+
+1. ติดตั้งและเริ่ม Add-on `Adminer`
+2. เปิดผ่านปุ่ม **OPEN WEB UI** หรือเลือก **Show in sidebar** เพื่อแสดงในเมนู Home Assistant
+3. ใส่ข้อมูลการเชื่อมต่อของฐานข้อมูลในหน้าจอ Login
+
+### ตัวอย่างสำหรับ MariaDB Add-on
+
+- **System:** MySQL
+- **Server:** `core-mariadb`
+- **Username:** ชื่อผู้ใช้ฐานข้อมูล
+- **Password:** รหัสผ่านฐานข้อมูล
+- **Database:** ชื่อฐานข้อมูล เช่น `homeassistant`
+
+หากติดตั้ง MariaDB เองและไม่ได้ใช้ Hostname ข้างต้น ให้ใช้ Hostname หรือ IP Address ของเซิร์ฟเวอร์ฐานข้อมูลแทน
+
+## หมายเหตุด้านความปลอดภัย
+
+ควรใช้การเชื่อมต่อภายในเครือข่ายบ้านเท่านั้น ตรวจสอบสิทธิ์ผู้ใช้ฐานข้อมูลอย่างรอบคอบ และอย่าเปิดพอร์ต Adminer ไปยังอินเทอร์เน็ตโดยตรง

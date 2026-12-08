@@ -4,6 +4,9 @@
 
 ## 📦 Add-ons ที่มีให้บริการ
 
+### Database Management
+* **[Adminer](adminer/)**: เครื่องมือจัดการฐานข้อมูลผ่านเว็บ รองรับ MariaDB/MySQL, PostgreSQL และฐานข้อมูลอื่น ๆ โดยใช้กับ Home Assistant Ingress
+
 ### Crypto Node
 * **[Auroracoin Node](auroracoin/)**: ระบบ Full Node พร้อมเปิด ZMQ สำหรับเชื่อมต่อ Miningcore โหลดจาก `ghcr.io/walofz/auroracoin-addon-amd64`
 

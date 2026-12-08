@@ -58,6 +58,10 @@ th{color:var(--mu);font-weight:600;text-align:left;padding:6px 8px;font-size:12p
   <div class="logo grad">A</div>
   <div><h1>Auroracoin Node Manager</h1><div class="mu" style="font-size:12px" id="ver">&nbsp;</div></div>
   <div class="chips" id="chips"></div>
+  <div class="row" style="align-items:center;gap:6px"><span class="mu" id="upd" style="font-size:12px"></span>
+    <select id="auto" onchange="setAuto()" title="ดึงข้อมูลจาก node อัตโนมัติ" style="padding:5px 8px;font-size:12px">
+      <option value="0">อัปเดตเอง: ปิด</option><option value="5">ทุก 5 วิ</option><option value="15" selected>ทุก 15 วิ</option><option value="30">ทุก 30 วิ</option><option value="60">ทุก 1 นาที</option>
+    </select></div>
 </header>
 
 <div class="card" id="syncCard">
@@ -126,7 +130,7 @@ th{color:var(--mu);font-weight:600;text-align:left;padding:6px 8px;font-size:12p
 <div id="toast"></div>
 
 <script>
-let cur = null, progress = 1;
+let cur = null, progress = 1, quiet = false, timer = null, polling = false;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => (n == null ? '-' : Number(n).toLocaleString('en-US', {maximumFractionDigits: 8}));
@@ -154,7 +158,7 @@ async function api(method, params = [], wallet) {
   if (j.error) throw new Error(j.error.message || 'RPC error');
   return j.result;
 }
-const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message); } };
+const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { if (!quiet) toast(e.message); } };
 
 async function balanceOf(w) {
   try { const b = await api('getbalances', [], w); return {bal: b.mine.trusted, pend: b.mine.untrusted_pending}; }
@@ -190,7 +194,8 @@ const loadAll = guard(async () => {
     const unl = dir.wallets.map(w => w.name).filter(n => !names.includes(n));
     $('loadSel').innerHTML = unl.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') || '<option value="">ไม่มี wallet ที่ยังไม่โหลด</option>';
   } catch (e) {}
-  if (cur !== null && names.includes(cur)) openWallet(cur, true);
+  if (cur !== null && names.includes(cur)) await openWallet(cur, true);
+  $('upd').textContent = 'อัปเดต ' + new Date().toLocaleTimeString('th-TH');
 });
 
 const openWallet = guard(async (name, keep) => {
@@ -251,6 +256,20 @@ const send = guard(async () => {
   await loadAll();
 });
 
+async function poll() {
+  if (document.hidden || polling) return;
+  polling = true; quiet = true;
+  try { await loadAll(); } finally { quiet = false; polling = false; }
+}
+function setAuto() {
+  clearInterval(timer);
+  const v = +$('auto').value;
+  try { localStorage.setItem('aurAuto', v); } catch (e) {}
+  if (v) timer = setInterval(poll, v * 1000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && +$('auto').value) poll(); });
+try { const v = localStorage.getItem('aurAuto'); if (v !== null && [...$('auto').options].some(o => o.value === v)) $('auto').value = v; } catch (e) {}
+setAuto();
 loadAll();
 </script>
 </body>

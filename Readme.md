@@ -31,7 +31,7 @@
 
 * **Auroracoin**: `/share/auroracoin_data/`
 * **Auroracoin Node Manager**: ไม่เก็บ Wallet หรือ RPC key ใน Add-on; ใช้ RPC เชื่อมต่อกับ Auroracoin Node โดยตรง
-* **ntpool**: ข้อมูล blocks found ถูกเก็บใน `/data` ของ Add-on
+* **ntpool**: ข้อมูล blocks found ถูกเก็บใน `/share/ntpool_data/found_blocks.json`
 
 **วิธีเข้าถึงไฟล์:** ติดตั้ง Add-on **Samba share** เพื่อเปิดโฟลเดอร์ผ่านระบบเครือข่าย
 

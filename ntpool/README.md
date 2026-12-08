@@ -67,6 +67,11 @@ AWPuDcCymof8BRF9cfkxnLqmhnN7ZPVPjEr.s21-01
 - ดู worker, hashrate, difficulty และประวัติบล็อก
 - ZMQ ใช้เป็นทางเลือกเพื่อรับการแจ้งเตือนบล็อกทันที
 
+## พื้นที่เก็บข้อมูล
+
+ข้อมูล blocks found จะถูกเก็บไว้ที่ `/share/ntpool_data/found_blocks.json`
+สามารถเข้าถึงผ่าน Add-on Samba share ได้
+
 ## หมายเหตุ
 
 - Node ต้องเปิด RPC และอนุญาตการเชื่อมต่อจาก Add-on

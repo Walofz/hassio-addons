@@ -24,5 +24,12 @@ export COINBASE_TEXT="/ntpool/"
 export STRATUM_IDLE_TIMEOUT="0"
 export STRATUM_MAX_CONNS="0"
 
+mkdir -p /share/ntpool_data
+if [ -d /app/data ] && [ ! -L /app/data ]; then
+  cp -a /app/data/. /share/ntpool_data/ 2>/dev/null || true
+  rm -rf /app/data
+fi
+ln -sfn /share/ntpool_data /app/data
+
 cd /app
 exec ./ntpool
